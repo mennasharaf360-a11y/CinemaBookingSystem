@@ -1,0 +1,144 @@
+﻿@using CinemaBookingSystem.Models
+@using CinemaBookingSystem.Helpers
+@model Movie
+@{
+    ViewData["Title"] = Model.Name;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var subs = Model.SubImages.ToList();
+}
+
+<div class="row g-4 mt-1 cb-detail-top">
+    <!-- Poster -->
+    <div class="col-md-4 col-xl-3">
+        <div class="cb-panel p-0 overflow-hidden">
+            <div class="cb-poster">
+                @if (!string.IsNullOrEmpty(Model.MainImg))
+                {
+                    <img src="~/images/movies/@Model.MainImg" alt="@Model.Name" />
+                }
+                else
+                {
+                    <i class="fa-solid fa-film"></i>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Info -->
+    <div class="col-md-8 col-xl-6">
+        <h1 class="fw-bold mb-2">@Model.Name</h1>
+        @if (Model.Rating != null)
+        {
+            <div class="cb-rating cb-rating-lg mb-3"><i class="fa-solid fa-star"></i> <strong>@Model.Rating.Value.ToString("0.0", inv)</strong> <span>/ 10</span></div>
+        }
+
+        <div>
+            @foreach (var c in Model.Categories)
+            {
+                <a class="cb-chip" asp-area="" asp-controller="Home" asp-action="Movies" asp-route-categoryId="@c.Id">
+                    <i class="fa-solid @ViewHelper.CategoryIcon(c.Name)"></i> @c.Name
+                </a>
+            }
+        </div>
+
+        <div class="cb-facts">
+            <div class="cb-fact">
+                <i class="fa-regular fa-calendar"></i>
+                <div><small>Show Date</small><strong>@Model.DateTime.ToString("MMM dd, yyyy", inv)</strong></div>
+            </div>
+            <div class="cb-fact">
+                <i class="fa-regular fa-clock"></i>
+                <div><small>Show Time</small><strong>@Model.DateTime.ToString("hh:mm tt", inv)</strong></div>
+            </div>
+            @if (Model.Duration != null)
+            {
+                <div class="cb-fact">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                    <div><small>Duration</small><strong>@Model.Duration min</strong></div>
+                </div>
+            }
+            <div class="cb-fact">
+                <i class="fa-solid fa-ticket"></i>
+                <div><small>Price</small><strong>@Model.Price.ToString("N2") EGP</strong></div>
+            </div>
+        </div>
+
+        <h5 class="fw-semibold"><i class="fa-solid fa-book-open me-2" style="color:var(--cb-accent)"></i>About the Movie</h5>
+        <p class="cb-about" dir="auto">@Model.Description</p>
+
+        @if (Model.Actors.Any())
+        {
+            <div class="cb-title"><div><i class="fa-solid fa-users"></i>Main Cast</div></div>
+            <div class="d-flex flex-wrap gap-3">
+                @foreach (var a in Model.Actors)
+                {
+                    var photo = ViewHelper.Prop(a, "Img", "Image", "ImageUrl", "Photo", "ProfilePicture", "Picture");
+                    <div class="cb-cast">
+                        <div class="cb-avatar">
+                            <span>@ViewHelper.Initials(a.Name)</span>
+                            @if (photo != null)
+                            {
+                                <img src="~/images/actors/@photo" alt="@a.Name" onerror="this.remove()" />
+                            }
+                        </div>
+                        @a.Name
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="cb-title"><div><i class="fa-regular fa-clock"></i>Showtimes</div></div>
+        <span class="cb-showtime active">@Model.DateTime.ToString("hh:mm tt", inv)</span>
+    </div>
+
+    <!-- Booking + why watch -->
+    <div class="col-xl-3">
+        <div class="cb-panel">
+            <h5 class="fw-semibold mb-3"><i class="fa-solid fa-ticket me-2" style="color:var(--cb-accent)"></i>Book Your Ticket</h5>
+            <div class="cb-field"><i class="fa-solid fa-building-columns"></i> @Model.Cinema?.Name</div>
+            <div class="cb-field"><i class="fa-regular fa-calendar"></i> @Model.DateTime.ToString("MMM dd, yyyy", inv)</div>
+            <div class="cb-field"><i class="fa-regular fa-clock"></i> @Model.DateTime.ToString("hh:mm tt", inv)</div>
+            <button type="button" class="cb-btn w-100" onclick="alert('Online booking will be available soon.')">
+                Book Now <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <div class="cb-panel cb-why mt-3">
+            <h5 class="fw-semibold mb-3"><i class="fa-solid fa-star me-2" style="color:#f5b82e"></i>Why Watch It?</h5>
+            <ul class="cb-why-list">
+                @if (Model.Cinema != null)
+                {
+                    <li><i class="fa-solid fa-circle-check"></i> Showing at @Model.Cinema.Name</li>
+                }
+                <li><i class="fa-solid fa-circle-check"></i> @Model.DateTime.ToString("dddd, MMM dd", inv) at @Model.DateTime.ToString("hh:mm tt", inv)</li>
+                <li><i class="fa-solid fa-circle-check"></i> Tickets from @Model.Price.ToString("N2") EGP</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@if (subs.Any())
+{
+    <div class="cb-title"><div><i class="fa-regular fa-image"></i>Gallery</div></div>
+    <div id="movieGallery" class="carousel slide cb-gallery" data-bs-ride="false">
+        <div class="carousel-inner">
+            @for (var i = 0; i < subs.Count; i++)
+            {
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <img src="~/images/movies/@subs[i].Img" alt="@Model.Name" />
+                </div>
+            }
+        </div>
+        @if (subs.Count > 1)
+        {
+            <button class="carousel-control-prev" type="button" data-bs-target="#movieGallery" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#movieGallery" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        }
+    </div>
+}
+
+<a asp-area="" asp-controller="Home" asp-action="Movies" class="cb-btn cb-btn-sm mt-4"><i class="fa-solid fa-arrow-left"></i> Back to movies</a>

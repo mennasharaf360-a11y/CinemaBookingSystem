@@ -1,0 +1,54 @@
+﻿@using CinemaBookingSystem.Models
+@model List<Movie>
+@{
+    ViewData["Title"] = "Movies";
+    var categories = (List<Category>)ViewBag.Categories;
+    var cinemas = (List<Cinema>)ViewBag.Cinemas;
+}
+
+<div class="cb-title">
+    <div><i class="fa-solid fa-clapperboard"></i>Movies</div>
+</div>
+
+<form method="get" asp-area="" asp-controller="Home" asp-action="Movies" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <input type="search" name="search" value="@ViewBag.Search" class="cb-select" placeholder="Search movies..." />
+    </div>
+    <div class="col-md-3">
+        <select name="categoryId" class="cb-select">
+            <option value="">All categories</option>
+            @foreach (var c in categories)
+            {
+                <option value="@c.Id" selected="@(ViewBag.CategoryId == c.Id)">@c.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="cinemaId" class="cb-select">
+            <option value="">All cinemas</option>
+            @foreach (var c in cinemas)
+            {
+                <option value="@c.Id" selected="@(ViewBag.CinemaId == c.Id)">@c.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2 d-grid">
+        <button type="submit" class="cb-btn">Filter</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="cb-empty">No movies found.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var m in Model)
+        {
+            <div class="col-6 col-md-4 col-xl-3 col-xxl-2">
+                <partial name="_MovieCard" model="m" />
+            </div>
+        }
+    </div>
+}

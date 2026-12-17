@@ -1,0 +1,25 @@
+﻿@using CinemaBookingSystem.Models
+@using CinemaBookingSystem.Helpers
+@model Cinema
+
+@{
+    var img = ViewHelper.Prop(Model, "Img", "Image", "ImageUrl", "Photo", "Logo", "MainImg");
+    var place = ViewHelper.Prop(Model, "Address", "Location", "City");
+}
+
+<a asp-area="" asp-controller="Home" asp-action="Movies" asp-route-cinemaId="@Model.Id" class="cb-panel cb-cinema d-block p-0 h-100">
+    <div class="cb-cinema-img">
+        <i class="fa-solid fa-building-columns"></i>
+        @if (img != null)
+        {
+            <img src="~/images/cinemas/@img" alt="@Model.Name" onerror="this.remove()" />
+        }
+    </div>
+    <div class="p-3">
+        <div class="fw-semibold text-white">@Model.Name</div>
+        @if (place != null)
+        {
+            <div class="cb-meta"><i class="fa-solid fa-location-dot"></i> @place</div>
+        }
+    </div>
+</a>

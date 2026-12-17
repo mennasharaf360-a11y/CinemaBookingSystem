@@ -1,0 +1,34 @@
+﻿@using CinemaBookingSystem.Models
+@using CinemaBookingSystem.Helpers
+@model List<Actor>
+@{
+    ViewData["Title"] = "Actors";
+}
+
+<div class="cb-title"><div><i class="fa-solid fa-users"></i>Actors</div></div>
+
+@if (!Model.Any())
+{
+    <div class="cb-empty">No actors yet.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var a in Model)
+        {
+            var photo = ViewHelper.Prop(a, "Img", "Image", "ImageUrl", "Photo", "ProfilePicture", "Picture");
+            <div class="col-6 col-md-3 col-xl-2">
+                <div class="cb-panel text-center">
+                    <div class="cb-avatar cb-avatar-lg">
+                        <span>@ViewHelper.Initials(a.Name)</span>
+                        @if (photo != null)
+                        {
+                            <img src="~/images/actors/@photo" alt="@a.Name" onerror="this.remove()" />
+                        }
+                    </div>
+                    <div class="fw-semibold mt-2">@a.Name</div>
+                </div>
+            </div>
+        }
+    </div>
+}

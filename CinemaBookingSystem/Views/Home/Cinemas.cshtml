@@ -1,0 +1,23 @@
+﻿@using CinemaBookingSystem.Models
+@model List<Cinema>
+@{
+    ViewData["Title"] = "Cinemas";
+}
+
+<div class="cb-title"><div><i class="fa-solid fa-building-columns"></i>Our Cinemas</div></div>
+
+@if (!Model.Any())
+{
+    <div class="cb-empty">No cinemas yet.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var c in Model)
+        {
+            <div class="col-sm-6 col-lg-4 col-xxl-3">
+                <partial name="_CinemaCard" model="c" />
+            </div>
+        }
+    </div>
+}

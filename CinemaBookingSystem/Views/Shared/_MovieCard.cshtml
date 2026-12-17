@@ -1,0 +1,28 @@
+﻿@using CinemaBookingSystem.Models
+@model Movie
+
+<div class="cb-panel cb-movie p-0">
+    <a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="cb-poster">
+        @if (!string.IsNullOrEmpty(Model.MainImg))
+        {
+            <img src="~/images/movies/@Model.MainImg" alt="@Model.Name" />
+        }
+        else
+        {
+            <i class="fa-solid fa-film"></i>
+        }
+    </a>
+    <div class="cb-movie-body">
+        <h3 class="cb-movie-name">@Model.Name</h3>
+        @if (Model.Rating != null)
+        {
+            <p class="cb-rating"><i class="fa-solid fa-star"></i> @Model.Rating.Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</p>
+        }
+        <p class="cb-meta"><i class="fa-solid fa-building-columns"></i> @Model.Cinema?.Name</p>
+        <p class="cb-meta"><i class="fa-regular fa-calendar"></i> @Model.DateTime.ToString("yyyy-MM-dd HH:mm")</p>
+        <p class="cb-price">@Model.Price.ToString("N2") EGP</p>
+    </div>
+    <div class="cb-movie-foot">
+        <a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="cb-btn cb-btn-sm w-100">Book Now <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+</div>

@@ -1,0 +1,308 @@
+﻿@model CinemaBookingSystem.ViewModels.DashboardViewModel
+@using CinemaBookingSystem.ViewModels
+@{
+    ViewData["Title"] = "Dashboard";
+
+    int Pct(int value, int total) => total <= 0 ? 0 : (int)Math.Round(value * 100.0 / total);
+
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
+
+    var stats = new[]
+    {
+        (Title: "Movies", Count: Model.MoviesCount, Icon: "fa-film", Controller: "Movie"),
+        (Title: "Available", Count: Model.AvailableMovies, Icon: "fa-check-circle", Controller: "Movie"),
+        (Title: "Unavailable", Count: Model.UnavailableMovies, Icon: "fa-ban", Controller: "Movie"),
+        (Title: "Cinemas", Count: Model.CinemasCount, Icon: "fa-building", Controller: "Cinema"),
+        (Title: "Categories", Count: Model.CategoriesCount, Icon: "fa-tags", Controller: "Category"),
+        (Title: "Actors", Count: Model.ActorsCount, Icon: "fa-user", Controller: "Actor")
+    };
+
+    var maxCategory = Model.MoviesByCategory.Count == 0 ? 0 : Model.MoviesByCategory.Max(p => p.Value);
+    var maxActor = Model.TopActors.Count == 0 ? 0 : Model.TopActors.Max(p => p.Value);
+}
+
+<!-- ===== Welcome banner ===== -->
+<div class="ac-banner mb-3">
+    <div>
+        <h3 class="mb-1">@greeting, <span class="ac-green">Admin</span>!</h3>
+        <p class="mb-3">Here's what's happening with your cinema system today.</p>
+        <div class="d-flex flex-wrap gap-4 mb-3">
+            <div>
+                <div class="ac-muted small">Total movies</div>
+                <div class="ac-number">@Model.MoviesCount</div>
+            </div>
+            <div>
+                <div class="ac-muted small">Available now</div>
+                <div class="ac-number ac-green">@Model.AvailableMovies</div>
+            </div>
+        </div>
+        <a class="btn btn-primary btn-sm" asp-area="Admin" asp-controller="Movie" asp-action="Create"><span class="fas fa-plus-circle me-2"></span>Add New Movie</a>
+    </div>
+</div>
+
+<!-- ===== Four overview cards ===== -->
+<div class="row g-3 mb-3">
+    <div class="col-md-6 col-xxl-3">
+        <div class="card h-100">
+            <div class="card-header pb-0"><h6 class="mb-0 mt-2">Movie Availability</h6></div>
+            <div class="card-body">
+                @if (Model.MoviesCount == 0)
+                {
+                    <p class="ac-muted mb-0">No data yet.</p>
+                }
+                else
+                {
+
+                    <div id="chartStatus" class="ac-chart ac-chart-sm"></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xxl-3">
+        <div class="card h-100">
+            <div class="card-header pb-0"><h6 class="mb-0 mt-2">Category Share</h6></div>
+            <div class="card-body">
+                @if (Model.MoviesByCategory.Count == 0)
+                {
+                    <p class="ac-muted mb-0">No data yet.</p>
+                }
+                else
+                {
+
+                    <div id="chartCategory" class="ac-chart ac-chart-sm"></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xxl-3">
+        <div class="card h-100">
+            <div class="card-header pb-0"><h6 class="mb-0 mt-2">Cinema Share</h6></div>
+            <div class="card-body">
+                @if (Model.MoviesByCinema.Count == 0)
+                {
+                    <p class="ac-muted mb-0">No data yet.</p>
+                }
+                else
+                {
+
+                    <div id="chartCinema" class="ac-chart ac-chart-sm"></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xxl-3">
+        <div class="card h-100">
+            <div class="card-header pb-0"><h6 class="mb-0 mt-2">Top Actors</h6></div>
+            <div class="card-body">
+                @if (Model.TopActors.Count == 0)
+                {
+                    <p class="ac-muted mb-0">No data yet.</p>
+                }
+                @foreach (var a in Model.TopActors)
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>@a.Label</span>
+                            <span class="ac-muted">@a.Value @(a.Value == 1 ? "movie" : "movies")</span>
+                        </div>
+                        <div class="progress ac-progress"><div class="progress-bar" style="width:@Pct(a.Value, maxActor)%"></div></div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Stats strip ===== -->
+<div class="card py-3 mb-3">
+    <div class="card-body py-3">
+        <div class="row g-0">
+            @foreach (var s in stats)
+            {
+                <div class="col-6 col-md-4 col-xl-2 ac-strip-item">
+                    <a class="d-block text-decoration-none px-3 py-2" asp-area="Admin" asp-controller="@s.Controller" asp-action="Index">
+                        <div class="d-flex align-items-center mb-1">
+                            <span class="fas @s.Icon ac-green me-2"></span>
+                            <span class="ac-muted small">@s.Title</span>
+                        </div>
+                        <div class="ac-number">@s.Count</div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ===== Trend + highlights ===== -->
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="mb-0">Movies by Show Month</h6></div>
+            <div class="card-body">
+                @if (Model.MoviesByMonth.Count == 0)
+                {
+                    <p class="ac-muted mb-0">No data yet.</p>
+                }
+                else
+                {
+
+                    <div id="chartMonth" class="ac-chart"></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="mb-0">Highlights</h6></div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="ac-icon me-3"><span class="fas fa-tags"></span></span>
+                    <div>
+                        <div class="ac-muted small">Most Popular Category</div>
+                        <h6 class="mb-0">@(Model.TopCategory ?? "-")</h6>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center mb-4">
+                    <span class="ac-icon me-3"><span class="fas fa-building"></span></span>
+                    <div>
+                        <div class="ac-muted small">Cinema with Most Movies</div>
+                        <h6 class="mb-0">@(Model.TopCinema ?? "-")</h6>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="ac-icon me-3"><span class="fas fa-film"></span></span>
+                    <div>
+                        <div class="ac-muted small">Latest Added Movie</div>
+                        <h6 class="mb-0">@(Model.LatestMovie?.Name ?? "-")</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Recent movies + top categories ===== -->
+<div class="row g-3 mb-3">
+    <div class="col-xxl-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Recent Movies</h6>
+                <a class="btn btn-outline-primary btn-sm" asp-area="Admin" asp-controller="Movie" asp-action="Index">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr><th>Image</th><th>Name</th><th>Cinema</th><th>Price</th><th>Status</th><th>Show Date</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RecentMovies.Count == 0)
+                            {
+                                <tr><td colspan="7" class="text-center ac-muted">No movies yet.</td></tr>
+                            }
+                            @foreach (var m in Model.RecentMovies)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(m.MainImg))
+                                        {
+                                            <img src="~/images/movies/@m.MainImg" alt="@m.Name" width="48" height="60" class="ac-poster" />
+                                        }
+                                    </td>
+                                    <td>@m.Name</td>
+                                    <td>@(m.Cinema?.Name ?? "-")</td>
+                                    <td>@m.Price.ToString("N2") EGP</td>
+                                    <td><span class="badge @(m.Status ? "bg-success" : "bg-secondary")">@(m.Status ? "Available" : "Not available")</span></td>
+                                    <td>@m.DateTime.ToString("yyyy-MM-dd")</td>
+                                    <td><a class="btn btn-outline-primary btn-sm" asp-area="Admin" asp-controller="Movie" asp-action="Edit" asp-route-id="@m.Id">Edit</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xxl-4">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="mb-0">Top Categories</h6></div>
+            <div class="card-body">
+                @if (Model.MoviesByCategory.Count == 0)
+                {
+                    <p class="ac-muted mb-0">No data yet.</p>
+                }
+                @foreach (var c in Model.MoviesByCategory.Take(6))
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>@c.Label</span>
+                            <span class="ac-muted">@c.Value @(c.Value == 1 ? "movie" : "movies")</span>
+                        </div>
+                        <div class="progress ac-progress"><div class="progress-bar" style="width:@Pct(c.Value, maxCategory)%"></div></div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const green = '#00C995', dark = '#008F68', light = '#F1F5F3';
+            const month = @Json.Serialize(Model.MoviesByMonth);
+            const category = @Json.Serialize(Model.MoviesByCategory);
+            const cinema = @Json.Serialize(Model.MoviesByCinema);
+            const status = [
+                { label: 'Available', value: @Model.AvailableMovies },
+                { label: 'Unavailable', value: @Model.UnavailableMovies }
+            ];
+
+            function draw(id, option) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const chart = echarts.init(el);
+                chart.setOption(Object.assign({ textStyle: { color: light } }, option));
+                window.addEventListener('resize', () => chart.resize());
+            }
+
+            const line = (data) => ({
+                color: [green],
+                tooltip: { trigger: 'axis' },
+                grid: { left: 10, right: 10, top: 20, bottom: 10, containLabel: true },
+                xAxis: { type: 'category', data: data.map(p => p.label), axisLabel: { color: light, interval: 0, rotate: data.length > 3 ? 30 : 0 } },
+                yAxis: { type: 'value', minInterval: 1, axisLabel: { color: light }, splitLine: { lineStyle: { color: '#1D4C43' } } },
+                series: [{
+                    type: 'line',
+                    smooth: true,
+                    data: data.map(p => p.value),
+                    symbol: 'circle',
+                    symbolSize: 9,
+                    lineStyle: { width: 3, shadowColor: green, shadowBlur: 12 },
+                    itemStyle: { shadowColor: green, shadowBlur: 10 },
+                    areaStyle: { color: 'rgba(0, 201, 149, .18)' }
+                }]
+            });
+
+            const ring = (data) => ({
+                color: [green, dark, '#66E0C0', '#3A7366', light],
+                tooltip: { trigger: 'item' },
+                legend: { type: 'scroll', bottom: 0, textStyle: { color: light }, pageTextStyle: { color: '#7FA89C' }, pageIconColor: '#00C995' },
+                series: [{
+                    type: 'pie',
+                    radius: ['45%', '70%'],
+                    center: ['50%', '42%'],
+                    label: { show: false },
+                    itemStyle: { borderColor: '#082520', borderWidth: 2 },
+                    data: data.map(p => ({ name: p.label, value: p.value }))
+                }]
+            });
+
+            draw('chartMonth', line(month));
+            draw('chartStatus', ring(status));
+            draw('chartCategory', ring(category));
+            draw('chartCinema', ring(cinema));
+        })();
+    </script>
+}

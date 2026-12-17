@@ -1,0 +1,130 @@
+﻿@using CinemaBookingSystem.Models
+@using CinemaBookingSystem.Helpers
+@{
+    ViewData["Title"] = "Home";
+    var movies = (List<Movie>)ViewBag.NowShowing;
+    var categories = (List<Category>)ViewBag.Categories;
+    var cinemas = (List<Cinema>)ViewBag.Cinemas;
+}
+
+<section class="cb-hero">
+    <h1>Welcome to <span>Cinema Book</span></h1>
+    <p>Discover the latest movies and book your tickets for an unforgettable experience.</p>
+    <a asp-area="" asp-controller="Home" asp-action="Movies" class="cb-btn">Browse Movies <i class="fa-solid fa-arrow-right"></i></a>
+</section>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="cb-title">
+            <div><i class="fa-solid fa-clapperboard"></i>Now Showing</div>
+            <a asp-area="" asp-controller="Home" asp-action="Movies">See All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        @if (!movies.Any())
+        {
+            <div class="cb-empty">No movies are available right now.</div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var m in movies)
+                {
+                    <div class="col-6 col-md-3">
+                        <partial name="_MovieCard" model="m" />
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-xl-4">
+        <div class="cb-title">
+            <div><i class="fa-solid fa-tags"></i>Movie Categories</div>
+            <a asp-area="" asp-controller="Home" asp-action="Categories">See All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="cb-panel">
+            @if (!categories.Any())
+            {
+                <div class="cb-meta text-center">No categories yet.</div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var c in categories)
+                    {
+                        <div class="col-6">
+                            <a class="cb-cat" asp-area="" asp-controller="Home" asp-action="Movies" asp-route-categoryId="@c.Id">
+                                <span class="cb-cat-icon"><i class="fa-solid @ViewHelper.CategoryIcon(c.Name)"></i></span>
+                                @c.Name
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (movies.Any())
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var upcoming = movies.OrderBy(m => m.DateTime).Take(2).ToList();
+            <div class="cb-title">
+                <div><i class="fa-regular fa-clock"></i>Coming Up</div>
+            </div>
+            <div class="cb-panel cb-up">
+                @foreach (var m in upcoming)
+                {
+                    <a class="cb-up-item" asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@m.Id">
+                        <span class="cb-up-thumb">
+                            @if (!string.IsNullOrEmpty(m.MainImg))
+                            {
+                                <img src="~/images/movies/@m.MainImg" alt="@m.Name" />
+                            }
+                            else
+                            {
+                                <i class="fa-solid fa-film"></i>
+                            }
+                        </span>
+                        <span class="cb-up-info">
+                            <strong>@m.Name</strong>
+                            <small><i class="fa-regular fa-calendar"></i> @m.DateTime.ToString("MMM dd", inv) &middot; @m.DateTime.ToString("hh:mm tt", inv)</small>
+                            <small><i class="fa-solid fa-building-columns"></i> @m.Cinema?.Name</small>
+                        </span>
+                        <i class="fa-solid fa-chevron-right cb-up-go"></i>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="cb-title">
+            <div><i class="fa-solid fa-building-columns"></i>Our Cinemas</div>
+            <a asp-area="" asp-controller="Home" asp-action="Cinemas">See All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        @if (!cinemas.Any())
+        {
+            <div class="cb-empty">No cinemas yet.</div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var c in cinemas)
+                {
+                    <div class="col-md-4">
+                        <partial name="_CinemaCard" model="c" />
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    <div class="col-xl-4 cb-cta-col">
+        <div class="cb-title">&nbsp;</div>
+        <div class="cb-panel cb-cta">
+            <h3>Experience the Magic<br />of <span>Cinema</span></h3>
+            <div class="mt-3">
+                <a asp-area="" asp-controller="Home" asp-action="Movies" class="cb-btn">Book Your Ticket <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
