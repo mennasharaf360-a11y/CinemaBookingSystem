@@ -1,0 +1,30 @@
+خطوات التشغيل
+0) لو كنتي فكيتي نسخة قديمة من الملف قبل كده، امسحي دول الأول وإلا الـ Build هيطلع error:
+      Helpers/Roles.cs
+      Data/IdentitySeeder.cs
+      ViewModel/IdentityViewModels.cs
+1) فكّي الضغط فوق فولدر الـ solution (اللي فيه CinemaBookingSystem.slnx) ووافقي على استبدال الملفات.
+2) Visual Studio > Build (هيعمل restore للباكدجات الجديدة).
+3) Package Manager Console:
+      Add-Migration AddIdentity
+   (لو كنتي عملتي AddIdentity من النسخة القديمة، اكتبي: Add-Migration UpdateIdentity)
+4) Run، وادخلي من /Identity/Account/Login
+      User name: SuperAdmin
+      Password:  SuperAdmin@123
+   (الباسورد في appsettings.Development.json، والـ repo public فده للتجربة بس.)
+
+الإيميل (تأكيد الحساب وكود نسيت الباسورد)
+- من غير إعدادات: اللينك والكود بيظهروا في الـ console بتاع التشغيل (Development بس).
+- لإرسال حقيقي: كليك يمين على المشروع > Manage User Secrets، وحطي:
+  {
+    "Email": { "Address": "your@gmail.com", "Password": "Gmail App Password" }
+  }
+  متكتبيش الباسورد ده في أي ملف بيترفع على GitHub.
+
+الصلاحيات
+- زائر: صفحات الموقع العامة + Login / Register / نسيت الباسورد
+- Customer: الموقع العام + Profile
+- Employee: الداشبورد، يشوف ويضيف بس (من غير تعديل أو حذف)
+- Supervisor: + تعديل وحذف + إدارة الـ Customers والـ Employees
+- Admin: + إدارة الـ Supervisors
+- SuperAdmin: + إدارة الـ Admins والـ Roles، ومينفعش يتقفل

@@ -1,6 +1,6 @@
 ﻿@{
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
-    string Active(params string[] names) => names.Contains(action) ? "active" : "";
+    string Active(params string[] names) => ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && names.Contains(action) ? "active" : "";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -28,8 +28,22 @@
             <a class="@Active("Categories")" asp-area="" asp-controller="Home" asp-action="Categories"><i class="fa-solid fa-tags"></i> Categories</a>
             <a class="@Active("Actors")" asp-area="" asp-controller="Home" asp-action="Actors"><i class="fa-solid fa-users"></i> Actors</a>
             <hr />
-            <a href="#"><i class="fa-solid fa-circle-user"></i> Profile</a>
-            <a href="#"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Employee"))
+                {
+                    <a asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                }
+                <a asp-area="Identity" asp-controller="Profile" asp-action="Index"><i class="fa-solid fa-circle-user"></i> Profile</a>
+                <form asp-area="Identity" asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-link text-decoration-none text-light ps-3"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</button>
+                </form>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-controller="Account" asp-action="Login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+                <a asp-area="Identity" asp-controller="Account" asp-action="Register"><i class="fa-solid fa-user-plus"></i> Register</a>
+            }
         </nav>
 
         <div class="cb-side-deco"><img src="~/images/reel.jpg" alt="" /></div>

@@ -1,0 +1,58 @@
+<style>
+    body {
+        background: linear-gradient(rgba(3, 13, 12, .6), rgba(3, 13, 12, .6)), url("/images/dashboard/smoke.jpg") center bottom / cover no-repeat fixed, #030d0c !important;
+        min-height: 100vh;
+    }
+
+    .main, .content, .container-fluid {
+        background: transparent !important;
+    }
+
+    .navbar-top .search-box {
+        display: none !important;
+    }
+
+    .pg-title {
+        font-size: 2.6rem;
+        font-weight: 800;
+        color: #00e6ac !important;
+    }
+
+    .pg-search {
+        max-width: 280px;
+        border-radius: 30px !important;
+    }
+
+    .pg-edit, .pg-delete {
+        border: 0;
+        border-radius: 10px;
+        color: #fff;
+        font-weight: 700;
+        padding: .4rem 1rem;
+    }
+
+    .pg-edit {
+        background: #008F68;
+        box-shadow: 0 0 12px rgba(0, 230, 172, .5);
+    }
+
+    .pg-delete {
+        background: #e8384f;
+        box-shadow: 0 0 12px rgba(232, 56, 79, .5);
+    }
+
+        .pg-edit:hover, .pg-delete:hover {
+            color: #fff;
+            filter: brightness(1.15);
+        }
+
+    @@media (max-width: 576px) {
+        .pg-search {
+            max-width: 100%;
+        }
+
+        .pg-title {
+            font-size: 1.8rem;
+        }
+    }
+</style>

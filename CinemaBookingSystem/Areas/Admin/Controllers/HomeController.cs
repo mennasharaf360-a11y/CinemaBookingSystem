@@ -1,4 +1,6 @@
-﻿using System.Globalization;
+﻿using CinemaBookingSystem.Utilities;
+using Microsoft.AspNetCore.Authorization;
+using System.Globalization;
 using CinemaBookingSystem.Data;
 using CinemaBookingSystem.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -7,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CinemaBookingSystem.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = RoleConstants.STAFF_ROLES)]
     public class HomeController : Controller
     {
         private readonly ApplicationDbContext _context;

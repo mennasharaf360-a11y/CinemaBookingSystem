@@ -1,0 +1,58 @@
+@model ProfileVM
+@{ ViewData["Title"] = "Profile"; }
+<div class="row gx-4">
+    <div class="col-lg-7">
+        <div class="cb-title"><div><i class="fa-solid fa-circle-user"></i>Profile</div></div>
+        <div class="cb-panel">
+            <p class="cb-meta mb-3">@Model.UserName · @Model.Email</p>
+            <form asp-action="UpdateInfo" method="post">
+                <div class="mb-3">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="cb-select" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="cb-select" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber" class="cb-select" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Address" class="form-label"></label>
+                    <input asp-for="Address" class="cb-select" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="cb-btn">Save</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="cb-title"><div><i class="fa-solid fa-lock"></i>Change password</div></div>
+        <div class="cb-panel">
+            <form asp-action="UpdatePassword" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Current password</label>
+                    <input type="password" name="CurrentPassword" class="cb-select" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">New password</label>
+                    <input type="password" name="Password" class="cb-select" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Confirm password</label>
+                    <input type="password" name="ConfirmPassword" class="cb-select" required />
+                </div>
+                <button type="submit" class="cb-btn">Change</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="~/Areas/Identity/Views/Shared/_Alerts.cshtml" />
+    <partial name="_ValidationScriptsPartial" />
+}

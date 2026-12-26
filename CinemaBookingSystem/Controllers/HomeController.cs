@@ -1,9 +1,11 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using CinemaBookingSystem.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace CinemaBookingSystem.Controllers
 {
+    [AllowAnonymous]
     public class HomeController : Controller
     {
         private readonly ApplicationDbContext _context;

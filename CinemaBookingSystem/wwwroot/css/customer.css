@@ -876,3 +876,8 @@ select.cb-select option {
     background: #04110e;
     border-radius: 14px;
 }
+
+html {
+    background-color: #03100d;
+    overscroll-behavior: none;
+}

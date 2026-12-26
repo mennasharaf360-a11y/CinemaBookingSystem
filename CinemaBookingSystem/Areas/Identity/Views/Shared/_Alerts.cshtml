@@ -1,0 +1,18 @@
+@* Toast notifications, the same idea as the e-commerce project *@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" />
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+@{
+    var success = TempData["success_notification"] as string;
+    var error = TempData["error_notification"] as string;
+}
+<script>
+    @if (success != null)
+    {
+        <text>toastr.success(@Json.Serialize(success));</text>
+    }
+    @if (error != null)
+    {
+        <text>toastr.error(@Json.Serialize(error));</text>
+    }
+</script>

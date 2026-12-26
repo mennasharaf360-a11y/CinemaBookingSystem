@@ -98,7 +98,7 @@
                     </div>
                     <a class="navbar-brand" href="/Admin">
                         <div class="d-flex align-items-center py-3">
-                            <partial name="_Logo" />
+                            <partial name="~/Areas/Admin/Views/Shared/_Logo.cshtml" />
                             <span class="ac-brand-text ms-2">Cinema <b>Book</b></span>
                         </div>
                     </a>
@@ -189,6 +189,30 @@
                                 </li>
                             }
 
+                            <!-- Access -->
+                            <li class="nav-item">
+                                <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
+                                    <div class="col-auto navbar-vertical-label">Access</div>
+                                    <div class="col ps-0"><hr class="mb-0 navbar-vertical-divider" /></div>
+                                </div>
+                            </li>
+                            @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+                            {
+                            <li class="nav-item">
+                                <a class="nav-link @(ctrl == "User" ? "active" : "")" asp-area="Identity" asp-controller="User" asp-action="Index">
+                                    <div class="d-flex align-items-center"><span class="nav-link-icon"><span class="fas fa-users-cog"></span></span><span class="nav-link-text ps-1">Users</span></div>
+                                </a>
+                            </li>
+                            }
+                            @if (User.IsInRole("SuperAdmin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(ctrl == "Role" ? "active" : "")" asp-area="Identity" asp-controller="Role" asp-action="Index">
+                                        <div class="d-flex align-items-center"><span class="nav-link-icon"><span class="fas fa-user-shield"></span></span><span class="nav-link-text ps-1">Roles</span></div>
+                                    </a>
+                                </li>
+                            }
+
                             <!-- Site -->
                             <li class="nav-item">
                                 <div class="row navbar-vertical-label-wrapper mt-3 mb-2">
@@ -213,7 +237,7 @@
                     <button class="btn navbar-toggler-humburger-icon navbar-toggler me-1 me-sm-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbarVerticalCollapse" aria-controls="navbarVerticalCollapse" aria-expanded="false" aria-label="Toggle Navigation"><span class="navbar-toggle-icon"><span class="toggle-line"></span></span></button>
                     <a class="navbar-brand me-1 me-sm-3" href="/Admin">
                         <div class="d-flex align-items-center">
-                            <partial name="_Logo" />
+                            <partial name="~/Areas/Admin/Views/Shared/_Logo.cshtml" />
                             <span class="ac-brand-text ms-2">Cinema <b>Book</b></span>
                         </div>
                     </a>
@@ -238,7 +262,18 @@
                         <li class="nav-item"><a class="nav-link px-2" href="#" onclick="return false;"><span class="fas fa-bell fs-0"></span></a></li>
                         <li class="nav-item"><a class="btn btn-sm btn-outline-primary mx-2" href="/" target="_blank"><span class="fas fa-external-link-alt me-1"></span>View Site</a></li>
                         <li class="nav-item">
-                            <div class="avatar avatar-xl"><div class="avatar-name rounded-circle"><span>A</span></div></div>
+                            <div class="dropdown">
+                                <button type="button" class="btn p-0" data-bs-toggle="dropdown" aria-label="Account menu">
+                                    <div class="avatar avatar-xl"><div class="avatar-name rounded-circle"><span>@(User.Identity?.Name?[..1].ToUpper())</span></div></div>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end">
+                                    <span class="dropdown-item-text small">@User.Identity?.Name</span>
+                                    <a class="dropdown-item" asp-area="Identity" asp-controller="Profile" asp-action="Index">Profile</a>
+                                    <form asp-area="Identity" asp-controller="Account" asp-action="Logout" method="post">
+                                        <button type="submit" class="dropdown-item text-danger">Logout</button>
+                                    </form>
+                                </div>
+                            </div>
                         </li>
                     </ul>
                 </nav>
